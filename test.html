@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Falling Emojis</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .test-btn {
+            padding: 20px 40px;
+            font-size: 20px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .test-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Falling Emoji Animations</h1>
+    
+    <button class="test-btn" onclick="testFalling('🪼', 5)">Test Jellyfish 🪼</button>
+    <button class="test-btn" onclick="testFalling('💩', 5)">Test Potty 💩</button>
+    <button class="test-btn" onclick="testFalling('🌿', 5)">Test Herbs 🌿</button>
+    
+    <div id="console" style="color: white; margin-top: 20px; text-align: center;"></div>
+    
+    <script>
+        function log(message) {
+            console.log(message);
+            const consoleDiv = document.getElementById('console');
+            consoleDiv.innerHTML = message + '<br>' + consoleDiv.innerHTML;
+        }
+        
+        function testFalling(emoji, count = 5) {
+            log(`🚀 Starting test with ${count} ${emoji} emojis`);
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    log(`Creating emoji ${i + 1}/${count}: ${emoji}`);
+                    
+                    // Create emoji element
+                    const emojiElement = document.createElement('div');
+                    emojiElement.textContent = emoji;
+                    
+                    // Set styles directly
+                    emojiElement.style.position = 'fixed';
+                    emojiElement.style.fontSize = '4rem';
+                    emojiElement.style.zIndex = '9999';
+                    emojiElement.style.pointerEvents = 'none';
+                    emojiElement.style.userSelect = 'none';
+                    emojiElement.style.textShadow = '2px 2px 4px rgba(0, 0, 0, 0.8)';
+                    
+                    // Random horizontal position
+                    const startX = Math.random() * (window.innerWidth - 100);
+                    emojiElement.style.left = startX + 'px';
+                    emojiElement.style.top = '-100px';
+                    
+                    // Add to page
+                    document.body.appendChild(emojiElement);
+                    
+                    // Animate the falling
+                    const fallDistance = window.innerHeight + 200;
+                    const duration = 4000; // 4 seconds
+                    
+                    let startTime = null;
+                    
+                    function animate(currentTime) {
+                        if (startTime === null) startTime = currentTime;
+                        const elapsed = currentTime - startTime;
+                        const progress = elapsed / duration;
+                        
+                        if (progress < 1) {
+                            // Update position
+                            const currentY = -100 + (fallDistance * progress);
+                            emojiElement.style.top = currentY + 'px';
+                            
+                            // Add rotation
+                            emojiElement.style.transform = `rotate(${progress * 360}deg)`;
+                            
+                            // Continue animation
+                            requestAnimationFrame(animate);
+                        } else {
+                            // Remove emoji when done
+                            if (emojiElement.parentNode) {
+                                emojiElement.remove();
+                            }
+                            log(`✅ Emoji ${i + 1} finished falling`);
+                        }
+                    }
+                    
+                    // Start animation
+                    requestAnimationFrame(animate);
+                    
+                }, i * 200);
+            }
+        }
+        
+        // Auto test on page load
+        setTimeout(() => {
+            log('🎯 Page loaded! Click buttons to test animations');
+        }, 1000);
+    </script>
+</body>
+</html> 
